@@ -1,0 +1,45 @@
+name: Build UROK.EXE 3.1.1 APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Check ZIP file
+        run: ls -la
+
+      - name: Extract Android project
+        run: unzip -o "UROK-EXE-3.1.1-FIXED.zip" -d .
+
+      - name: Check project folder
+        run: ls -la UrokExe_Android
+
+      - name: Build APK
+        run: gradle -p UrokExe_Android :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UROK-EXE-3.1.1-APK
+          path: UrokExe_Android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
